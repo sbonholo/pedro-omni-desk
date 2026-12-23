@@ -6,11 +6,12 @@ const FAKE = `<script>window.claude = { use: async n => { if (n !== "sample") re
 const tapOn = sel => async (page, t) => { await page.waitForTimeout(500); const r = await page.locator(sel).boundingBox(); await t.tap(r.x + r.width / 2, r.y + r.height / 2); };
 export default {
   name: 'Omni Desk', root: '.', orient: 'both',
-  patch: { 'index.html': s => s.replace('</head>', FAKE + '</head>') },
+  // allow-same-origin: only so the test runner's own save-seeding script can load in the game frame
+  patch: { 'index.html': s => s.replace('</head>', FAKE + '</head>').replace('sandbox="allow-scripts allow-pointer-lock"', 'sandbox="allow-scripts allow-pointer-lock allow-same-origin"') },
   start: async () => {},
   steps: [
     async (page, t) => { await tapOn('#input')(page, t); await page.keyboard.type('At what temperature does water boil?', { delay: 25 }); },
-    async (page, t) => { await tapOn('#send')(page, t); await page.waitForTimeout(700); await t.shot('2b-answering'); },
+    async (page, t) => { await tapOn('#send')(page, t); await page.waitForTimeout(2600); await t.shot('2b-answered'); },
     tapOn('.modes button[data-mode="create"]')
   ],
   saves: { omnidesk_v2: { profile: { memory: [] }, chats: { c1: { title: 'Plan a trip', mode: 'answer', createdAt: 1764000000000, updatedAt: 1764000000000, turns: [{ role: 'user', content: 'Plan a trip' }, { role: 'assistant', content: 'Where to?' }], files: {} } } } },

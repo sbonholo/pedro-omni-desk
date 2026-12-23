@@ -1739,12 +1739,12 @@ details.code-fold > summary { cursor: pointer; font-size: 13px; color: var(--mut
   TutorialKit.init({ key: "omnidesk_tutorial", lang: "en", theme: { font: "var(--font-body)", bg: "var(--surface)", ink: "var(--ink)", accent: "var(--accent)", on: "var(--accent-ink)", line: "1px solid var(--accent)", radius: "12px" } });
   function tutorial(again) {
     const asked = () => busy || !!(current && current.turns.length), mode = () => prefs.mode;
-    let from = null;
+    let from = null, readAt = 0;   // the first answer stays clear for a moment before the last step
     TutorialKit.run([
       // moves on when the typing stops, so nobody is hurried
       { text: "Type any question here.", at: "#input", ready: () => !drawerView, done: () => asked() || (input.value.trim().length > 2 && now() - typedAt > 1500) },
       { text: "Now press Send.", at: "#send", ready: () => !drawerView, done: asked },
-      { text: "Pick another tab for expert questions, drafts or code.", at: ".modes", ready: () => { if (busy || drawerView) return false; if (!from) from = mode(); return true; }, done: () => !!from && mode() !== from }
+      { text: "Pick another tab for expert questions, drafts or code.", at: ".modes", ready: () => { if (busy || drawerView) { readAt = now() + 4000; return false; } if (now() < readAt) return false; if (!from) from = mode(); return true; }, done: () => !!from && mode() !== from }
     ], { replay: again || !chats.length });
   }
   $("showTutorial").onclick = () => tutorial(true);
